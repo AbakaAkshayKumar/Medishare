@@ -73,7 +73,8 @@ export async function query(sql, params = []) {
   if (!currentPool) {
     throw new Error('Database pool not available: ' + (lastConnectionError || 'Configuration error'));
   }
-  const [results] = await currentPool.execute(sql, params);
+  // Use pool.query so LIMIT/OFFSET placeholders work across both MySQL 8 and TiDB Cloud
+  const [results] = await currentPool.query(sql, params);
   return results;
 }
 
