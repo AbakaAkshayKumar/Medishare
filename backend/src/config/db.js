@@ -8,10 +8,6 @@ let lastConnectionError = null;
 export function getPool() {
   if (!pool) {
     try {
-      const useSsl =
-        process.env.DB_SSL === 'true' ||
-        (env.db.host && env.db.host.includes('tidbcloud.com'));
-
       pool = mysql.createPool({
         host: env.db.host,
         port: env.db.port,
@@ -23,8 +19,7 @@ export function getPool() {
         queueLimit: 0,
         enableKeepAlive: true,
         keepAliveInitialDelay: 10000,
-        charset: 'utf8mb4',
-        ...(useSsl ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {})
+        charset: 'utf8mb4'
       });
     } catch (err) {
       lastConnectionError = err.message;
@@ -73,8 +68,7 @@ export async function query(sql, params = []) {
   if (!currentPool) {
     throw new Error('Database pool not available: ' + (lastConnectionError || 'Configuration error'));
   }
-  // Use pool.query so LIMIT/OFFSET placeholders work across both MySQL 8 and TiDB Cloud
-  const [results] = await currentPool.query(sql, params);
+  const [results] = await currentPool.execute(sql, params);
   return results;
 }
 

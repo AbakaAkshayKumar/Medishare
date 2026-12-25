@@ -5,17 +5,12 @@ import { env } from '../config/env.js';
 async function seedDatabase() {
   console.log('[SEED] Seeding initial users into MediShare database...');
 
-  const useSsl =
-    process.env.DB_SSL === 'true' ||
-    (env.db.host && env.db.host.includes('tidbcloud.com'));
-
   const connection = await mysql.createConnection({
     host: env.db.host,
     port: env.db.port,
     user: env.db.user,
     password: env.db.password,
-    database: env.db.database,
-    ...(useSsl ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {})
+    database: env.db.database
   });
 
   try {
