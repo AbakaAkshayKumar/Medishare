@@ -156,7 +156,14 @@ async function runMigrations() {
       console.warn('[MIGRATE] notifications entity_type update notice:', e.message);
     }
 
-    // 6. Seed equipment if empty
+    // 6. Seed default users and equipment if empty
+    try {
+      const { seedDatabase } = await import('./seed.js');
+      await seedDatabase();
+    } catch (userSeedErr) {
+      console.warn('[MIGRATE] User seed notice:', userSeedErr.message);
+    }
+
     try {
       const { seedEquipment } = await import('./seedEquipment.js');
       await seedEquipment();
