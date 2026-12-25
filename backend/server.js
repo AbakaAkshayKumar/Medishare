@@ -1,6 +1,7 @@
 import app from './src/app.js';
 import { env } from './src/config/env.js';
 import { testConnection } from './src/config/db.js';
+import { runMigrations } from './src/db/migrate.js';
 
 const PORT = env.port;
 
@@ -16,6 +17,11 @@ const server = app.listen(PORT, async () => {
   const dbStatus = await testConnection();
   if (dbStatus.connected) {
     console.log(`[DB] Successfully connected to MySQL database '${dbStatus.database}' (version ${dbStatus.version})`);
+    try {
+      await runMigrations();
+    } catch (err) {
+      console.warn(`[DB] Auto-migration warning: ${err.message}`);
+    }
   } else {
     console.warn(`[DB] MySQL connection warning: ${dbStatus.error}`);
     console.warn('[DB] Ensure MySQL is running on port 3306 and database credentials in .env are correct.');

@@ -169,12 +169,17 @@ export const EQUIPMENT_SEED_DATA = [
 
 export async function seedEquipment() {
   console.log('[SEED EQUIPMENT] Checking equipment catalog in database...');
+  const useSsl =
+    process.env.DB_SSL === 'true' ||
+    (env.db.host && env.db.host.includes('tidbcloud.com'));
+
   const conn = await mysql.createConnection({
     host: env.db.host,
     port: env.db.port,
     user: env.db.user,
     password: env.db.password,
-    database: env.db.database
+    database: env.db.database,
+    ...(useSsl ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {})
   });
 
   try {

@@ -14,13 +14,18 @@ async function runMigrations() {
   let connection;
   try {
     // Connect directly to target database
+    const useSsl =
+      process.env.DB_SSL === 'true' ||
+      (env.db.host && env.db.host.includes('tidbcloud.com'));
+
     connection = await mysql.createConnection({
       host: env.db.host,
       port: env.db.port,
       user: env.db.user,
       password: env.db.password,
       database: env.db.database,
-      multipleStatements: true
+      multipleStatements: true,
+      ...(useSsl ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {})
     });
 
     console.log('[MIGRATE] Connection established. Reading schema.sql...');
@@ -151,7 +156,14 @@ async function runMigrations() {
       console.warn('[MIGRATE] notifications entity_type update notice:', e.message);
     }
 
-    // 6. Seed equipment if empty
+    // 6. Seed default users and equipment if empty
+    try {
+      const { seedDatabase } = await import('./seed.js');
+      await seedDatabase();
+    } catch (userSeedErr) {
+      console.warn('[MIGRATE] User seed notice:', userSeedErr.message);
+    }
+
     try {
       const { seedEquipment } = await import('./seedEquipment.js');
       await seedEquipment();
